@@ -1,0 +1,59 @@
+
+──────────────────────────────────────────────────────────
+  DEMO 1 · one model call, no feedback loop
+──────────────────────────────────────────────────────────
+  model : qwen2.5-coder:1.5b
+  task  : write average(numbers)
+
+  → asking the model once ...
+  ← model wrote a function:
+
+      def average(numbers):
+          """
+          Calculate the arithmetic mean of a list of numbers.
+          
+          Args:
+              numbers (list): A list of numerical values for which to calculate the mean.
+              
+          Returns:
+              float: The arithmetic mean of the given list of numbers.
+          """
+          # Ensure the list is not empty
+          if not numbers:
+              return 0.0
+          
+          # Calculate the sum of all numbers in the list
+          total_sum = sum(numbers)
+          
+          # Calculate the number of elements in the list
+          count = len(numbers)
+          
+          # Compute the mean by dividing the sum by the count of numbers
+          mean_value = total_sum / count
+          
+          return mean_value
+      
+      # Example usage:
+      numbers_list = [10, 20, 30, 40]
+      print(average(numbers_list))  # Output: 25.0
+
+──────────────────────────────────────────────────────────
+  now WE run it against the test suite
+──────────────────────────────────────────────────────────
+  $ python avg.py
+      25.0
+      Traceback (most recent call last):
+        File "/Users/abhishekrai/Code/mini-harness/workspace/avg.py", line 35, in <module>
+          check("average([1, 2, 2])",    average([1, 2, 2]),    1.67)  # spec: round to 2 dp
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        File "/Users/abhishekrai/Code/mini-harness/workspace/avg.py", line 32, in check
+          assert got == want, f"{call} -> {got!r}, expected {want!r}"
+                 ^^^^^^^^^^^
+      AssertionError: average([1, 2, 2]) -> 1.6666666666666667, expected 1.67
+
+  ✗ Running it reveals the bug above — a case the model didn't
+    handle and never saw. The model already 'finished' and moved on.
+    Nothing runs its code, nothing catches this. A bug just shipped.
+
+  → A model alone guesses once. Next: give it a harness.
+

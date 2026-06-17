@@ -1,0 +1,125 @@
+
+──────────────────────────────────────────────────────────
+  DEMO 2 · same start, but with a GATHER→ACT→VERIFY loop
+──────────────────────────────────────────────────────────
+  model : qwen2.5-coder:1.5b
+  task  : write average(numbers)
+  tools : run code · read error · rewrite  (in a loop)
+
+  → asking the model once ...
+  ← model wrote a function:
+
+      def average(numbers):
+          """
+          Calculate the arithmetic mean of a list of numbers.
+      
+          Args:
+          - numbers: A list of numerical values.
+      
+          Returns:
+          - The arithmetic mean of the numbers as a float.
+          """
+          # Initialize sum variable to accumulate the total
+          total = 0.0
+          
+          # Iterate through each number in the list and add it to total
+          for num in numbers:
+              total += num
+          
+          # Calculate the average by dividing total by the count of numbers
+          return total / len(numbers)
+
+──────────────────────────────────────────────────────────
+  step 1
+──────────────────────────────────────────────────────────
+  🔍 GATHER   run the code, capture the result
+     → FAIL ✗
+          Traceback (most recent call last):
+            File "/Users/abhishekrai/Code/mini-harness/workspace/avg.py", line 26, in <module>
+              check("average([1, 2, 2])",    average([1, 2, 2]),    1.67)  # spec: round to 2 dp
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            File "/Users/abhishekrai/Code/mini-harness/workspace/avg.py", line 23, in check
+              assert got == want, f"{call} -> {got!r}, expected {want!r}"
+                     ^^^^^^^^^^^
+          AssertionError: average([1, 2, 2]) -> 1.6666666666666667, expected 1.67
+
+  ✍️  ACT      model rewrites the function from the error
+     → model returned a new version:
+          def average(numbers):
+              """
+              Calculate the arithmetic mean of a list of numbers.
+          
+              Args:
+              - numbers: A list of numerical values.
+          
+              Returns:
+              - The arithmetic mean of the numbers as a float.
+              """
+              # Initialize sum variable to accumulate the total
+              total = 0.0
+              
+              # Iterate through each number in the list and add it to total
+              for num in numbers:
+                  total += num
+              
+              # Calculate the average by dividing total by the count of numbers
+              return round(total / len(numbers), 2)
+
+  🧪 VERIFY    (re-run on next step)
+
+──────────────────────────────────────────────────────────
+  step 2
+──────────────────────────────────────────────────────────
+  🔍 GATHER   run the code, capture the result
+     → FAIL ✗
+          Traceback (most recent call last):
+            File "/Users/abhishekrai/Code/mini-harness/workspace/avg.py", line 27, in <module>
+              check("average([])",           average([]),           0)     # edge: empty list
+                                             ^^^^^^^^^^^
+            File "/Users/abhishekrai/Code/mini-harness/workspace/avg.py", line 19, in average
+              return round(total / len(numbers), 2)
+                           ~~~~~~^~~~~~~~~~~~~~
+          ZeroDivisionError: float division by zero
+
+  ✍️  ACT      model rewrites the function from the error
+     → model returned a new version:
+          def average(numbers):
+              """
+              Calculate the arithmetic mean of a list of numbers.
+          
+              Args:
+              - numbers: A list of numerical values.
+          
+              Returns:
+              - The arithmetic mean of the numbers as a float.
+              """
+              # Initialize sum variable to accumulate the total
+              total = 0.0
+              
+              # Iterate through each number in the list and add it to total
+              for num in numbers:
+                  total += num
+              
+              # Calculate the average by dividing total by the count of numbers
+              if len(numbers) == 0:
+                  return 0  # Edge: empty list, return 0 as the mean
+              else:
+                  return round(total / len(numbers), 2)
+
+  🧪 VERIFY    (re-run on next step)
+
+──────────────────────────────────────────────────────────
+  step 3
+──────────────────────────────────────────────────────────
+  🔍 GATHER   run the code, capture the result
+     → PASS ✓
+          All tests passed!
+
+──────────────────────────────────────────────────────────
+  ✅ VERIFY passed — agent done
+──────────────────────────────────────────────────────────
+
+  Fixed and verified in 2 correction(s).
+  The loop is the whole difference: run → see the real error →
+  fix → run again. The model could never do that on its own.
+
