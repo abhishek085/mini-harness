@@ -5,32 +5,68 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "mini-harness"
 version = "0.1.0"
-description = "ACM Dallas demo — why a model needs a harness"
+description = "ACM Dallas demo — why a language model needs a harness"
+readme = "README.md"
+license = { text = "MIT" }
 requires-python = ">=3.11"
+authors = [
+    { name = "Abhishek Rai", email = "abhishek@nokast.dev" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Software Development :: Testing",
+]
 dependencies = [
     "requests>=2.31.0",
 ]
-license = { text = "MIT" }
 
 [project.optional-dependencies]
 dev = [
     "ruff>=0.4.0",
     "mypy>=1.10.0",
     "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
 ]
 
+[project.scripts]
+harness = "cli:main"
+
+[project.urls]
+"Homepage" = "https://github.com/abhishek085/mini-harness"
+"Bug Tracker" = "https://github.com/abhishek085/mini-harness/issues"
+
+[tool.setuptools.packages.find]
+include = ["mini_harness*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+
 [tool.ruff]
-line-length = 88
+line-length = 100
 target-version = "py311"
-exclude = ["workspace/", "presentation/", "mini_harness/"]
+exclude = ["workspace/", "presentation/"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "W"]
+select = ["E", "F", "I", "N", "W", "UP"]
 
 [tool.mypy]
 python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
 ignore_missing_imports = true
-exclude = ["workspace/", "presentation/", "mini_harness/"]
+exclude = ["workspace/", "presentation/"]
 
-[tool.pytest.ini_options]
-testpaths = ["."]
+[tool.coverage.run]
+source = ["mini_harness"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 60
