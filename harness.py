@@ -161,7 +161,7 @@ def first_attempt():
 def demo_single():
     hr("DEMO 1 · one model call, no feedback loop")
     print(f"  model : {MODEL}")
-    print(f"  task  : write average(numbers)")
+    print("  task  : write average(numbers)")
 
     first_attempt()
 
@@ -191,8 +191,8 @@ def demo_single():
 def demo_loop(max_steps=5):
     hr("DEMO 2 · same start, but with a GATHER→ACT→VERIFY loop")
     print(f"  model : {MODEL}")
-    print(f"  task  : write average(numbers)")
-    print(f"  tools : run code · read error · rewrite  (in a loop)")
+    print("  task  : write average(numbers)")
+    print("  tools : run code · read error · rewrite  (in a loop)")
 
     first_attempt()        # identical first crack to demo 1
 
@@ -251,13 +251,6 @@ def demo_loop(max_steps=5):
     print(f"\n  ⏹  hit max_steps ({max_steps}) — out of budget.\n")
 
 
-# ---------------------------------------------------------------------------
-if __name__ == "__main__":
-    mode = sys.argv[1] if len(sys.argv) > 1 else "loop"
-    if mode == "single":
-        demo_single()
-    elif mode == "loop":
-        demo_loop()
-    else:
-        print("Usage: python harness.py [single|loop]")
-        sys.exit(1)
+# CLI dispatch moved to cli.py (argparse subcommands).
+# Run via:  python main.py single | loop
+
