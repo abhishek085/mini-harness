@@ -1,74 +1,96 @@
-# Contributing to Nokast Agent Harness
+# Nokast Agent Harness
 
-Thank you for helping improve this repository.
+> Build your own local AI agent harness, step by step.
 
-This project is intentionally small and teaching-focused. The main goal is to keep the harness easy to read, easy to modify, and clearly grounded in the actual code that exists now.
+Nokast Agent Harness is a small, readable, local-first reference implementation for understanding how an AI agent harness works. It is designed to make the core pieces visible: model calls, agent loops, tool boundaries, state, traces, and evaluation.
 
-## Getting started
+This project is intentionally smaller than a full agent platform. It is meant to be easy to read, easy to modify, and useful as a starting point for building a custom local AI workflow without hiding the important mechanics.
 
-### Current status
+## What this project is
 
-This repository does not currently include a package manager configuration, a formal test runner, or CI workflow files. The verified entry points in the project today are still the Python script commands in `harness.py`.
+- A learning-oriented, modifiable reference implementation.
+- Local-first where the current code supports it.
+- A minimal teaching example for model + tool + verification loops.
+- A transparent starting point for custom agent harness design.
 
-Before making changes, confirm the project still behaves as expected with the current entry points:
+## What this project is not
+
+- Not a drop-in replacement for large orchestration frameworks.
+- Not a broad platform for every agent use case.
+- Not a promise of support for every model runtime or deployment setup.
+
+## Start here
+
+The verified runnable entry points in this repository are:
 
 ```bash
 python harness.py single
 python harness.py loop
 ```
 
-These commands depend on a local Ollama instance and a model available in that environment.
-
-### Local validation guidance
-
-Because there is no dedicated repo test suite or lint configuration in this repository, the most useful verification is to keep changes small and ensure the script still parses cleanly:
+The default script behavior is:
 
 ```bash
-python -m py_compile harness.py
+python harness.py
 ```
 
-If you are working on a documentation-only change, verify the Markdown is consistent and the repository still reads clearly. If you are making a behavior change, validate it against the actual runnable harness commands and keep the change narrowly scoped.
+This project currently uses a local Ollama endpoint and a default model value defined in `harness.py`:
 
-## Contribution guidance
+```bash
+MODEL=qwen2.5-coder:1.5b
+WORKDIR=workspace
+```
 
-### Documentation
+## Core concepts
 
-This repo is documentation-first and learning-oriented. Documentation should be:
+### Model adapter
 
-- clear and concise
-- grounded in what the code actually does today
-- careful about distinguishing verified behavior from future ideas
-- explicit about local-first or demo-only assumptions
+The `ask_model(messages)` function in `harness.py` is the model boundary. It sends the prompt to the local Ollama chat API and returns the model output.
 
-Do not claim support for frameworks, APIs, or deployment setups that are not present in the code.
+### Agent loop
 
-### Code changes
+The `demo_loop()` function shows the loop in action: run code, capture the real error, send that result back to the model, and iterate until the harness passes validation.
 
-Keep changes small and readable. Prefer explicit, local changes over broad refactors. Do not:
+### Tools
 
-- add package layouts that are not already present
-- refactor the harness into a broader framework without a clear plan
-- add examples or claims that are not supported by the repository
-- add credentials, personal data, or local environment details to repository files
+The harness uses explicit tools such as:
 
-### Large design changes
+- `write_solution()` to save generated code into the workspace
+- `run_solution()` to execute it
+- `current_func()` to read the current function back
+- `extract_func()` to isolate the function from the model output
 
-If you want to propose a significant design change, open an issue before starting the work. This helps keep the project direction grounded in the actual learning goals of the repository.
+### State and context
 
-## Test expectations
+The repo keeps state visible and bounded:
 
-At the moment, there is no formal automated test suite or CI setup committed in this repo. Contributors should therefore be conservative and explicit about validation:
+- `TASK` defines the objective
+- `TESTS` defines the harness-owned verification rules
+- `chat` carries the conversational context in the loop
+- `WORKDIR` sets the workspace location
 
-- keep the code path simple and understandable
-- check the script still compiles
-- run the existing harness commands when a local Ollama environment is available
-- document any validation that could not be completed in the current environment
+### Trace
 
-## Privacy and safety
+The repo demonstrates simple observability through generated files and runtime output. The output examples in `presentation/` capture the before/after trace of the no-harness and with-harness versions.
 
-Contributors should not add credentials, secrets, personal data, local config, or machine-specific paths to the repository. Keep changes portable and reviewable.
+### Evaluation
 
-## Summary
+Evaluation is intentionally harness-owned. The tests in `harness.py` are kept outside the model prompt so the harness can verify correctness instead of trusting a guess.
 
-The project values clarity over abstraction. A small, readable, transparent harness is more important here than shipping a large platform-like system. If you are contributing, aim for simplicity, observability, and correctness.
+## Learning path
 
+For a practical conceptual walkthrough, see:
+
+- `docs/build-your-own-harness.md`
+
+## Repository purpose
+
+This project exists as a small, readable reference implementation for building your own local AI agent harness. It is meant to teach the pattern behind model loops, tool use, bounded context, and verification without pretending to be a complete framework.
+
+## Community footer
+
+Built in the Nokast open-source community for practical local AI. This repository is intended to be read, adapted, and improved by builders.
+
+---
+
+This project is a teaching artifact first: the goal is to make the moving parts of a local agent harness easy to understand and easy to change.
